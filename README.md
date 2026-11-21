@@ -1,4 +1,4 @@
-# WPlayer
+# hagu
 
 An Android local media player
 
@@ -26,7 +26,7 @@ and it will implement more features in the future
 
 ### Build from source
 ```bash
-git clone https://github.com/Winter-38/WPlayer.git
+git clone https://github.com/Winter-38/hagu.git
 cd WPlayer
 ./gradlew assembleRelease 
 ```

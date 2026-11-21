@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">WPlayer</string>
+    <string name="app_name">hagu</string>
     <string name="need_permission">需要权限</string>
     <string name="no_permission">这个应用需要权限运行</string>
 
