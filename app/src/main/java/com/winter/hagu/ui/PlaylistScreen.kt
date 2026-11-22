@@ -1,6 +1,6 @@
 package com.winter.hagu.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +10,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +46,7 @@ fun PlaylistManageScreen(
     musicListViewModel: MusicListViewModel,
     onBack: () -> Unit,
     onOpenPlaylist: (Long) -> Unit,
+    onPlay: (Playlist) -> Unit,
     onRemove: (Long) -> Unit
 ) {
     val playlists by musicListViewModel.playlists.collectAsStateWithLifecycle()
@@ -51,6 +54,7 @@ fun PlaylistManageScreen(
     // Dialog state is hoisted out of the list so it is always about the tapped playlist.
     var pendingDelete by remember { mutableStateOf<Playlist?>(null) }
     var showCreate by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -98,7 +102,11 @@ fun PlaylistManageScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(MaterialTheme.shapes.small)
-                            .clickable { onOpenPlaylist(playlist.playlistId) },
+                            .combinedClickable(
+                                onClick = { onOpenPlaylist(playlist.playlistId) },
+                                onLongClick = { expanded = true }
+                            ),
+
                         colors = ListItemDefaults.colors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                         ),
@@ -124,6 +132,24 @@ fun PlaylistManageScreen(
                                     painter = painterResource(R.drawable.ic_delete_outline),
                                     contentDescription = stringResource(R.string.delete),
                                     tint = MaterialTheme.colorScheme.error
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.play_button)) },
+                                    onClick = {
+                                        expanded = false
+                                        onPlay(playlist)
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_play_outline),
+                                            contentDescription = stringResource(R.string.play_button)
+                                        )
+                                    }
                                 )
                             }
                         }

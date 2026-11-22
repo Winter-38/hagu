@@ -152,6 +152,9 @@ class MainActivity : ComponentActivity() {
                                     launchSingleTop = true
                                 }
                             },
+                            onPlay = { playlist ->
+
+                            },
                             onRemove = { playlistId ->
                                 musicListViewModel.removePlaylist(playlistId)
                             }
