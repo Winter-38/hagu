@@ -1,4 +1,4 @@
-package com.winter.wplayer.ui
+package com.winter.hagu.ui
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
@@ -41,11 +41,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
-import com.winter.wplayer.IndexHolder
-import com.winter.wplayer.MusicListViewModel
-import com.winter.wplayer.MusicPlayerViewModel
-import com.winter.wplayer.R
-import com.winter.wplayer.ui.theme.Dimens
+import com.winter.hagu.IndexHolder
+import com.winter.hagu.MusicListViewModel
+import com.winter.hagu.MusicPlayerViewModel
+import com.winter.hagu.R
+import com.winter.hagu.ui.theme.Dimens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 

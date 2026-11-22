@@ -1,4 +1,4 @@
-package com.winter.wplayer.ui
+package com.winter.hagu.ui
 
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -34,9 +34,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.winter.wplayer.R
-import com.winter.wplayer.room.Song
-import com.winter.wplayer.ui.theme.Dimens
+import com.winter.hagu.R
+import com.winter.hagu.room.Song
+import com.winter.hagu.ui.theme.Dimens
 
 /**
  * Square album art with a consistent placeholder, so covers never stretch to

@@ -1,4 +1,4 @@
-package com.winter.wplayer
+package com.winter.hagu
 
 import android.app.Application
 import android.content.ComponentName
@@ -11,10 +11,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
-import com.winter.wplayer.room.Song
+import com.winter.hagu.room.Song
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex

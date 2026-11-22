@@ -1,11 +1,11 @@
-package com.winter.wplayer.ui
+package com.winter.hagu.ui
 
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.util.Log
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -59,12 +58,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.winter.wplayer.IndexHolder
-import com.winter.wplayer.MusicListViewModel
-import com.winter.wplayer.MusicPlayerViewModel
-import com.winter.wplayer.R
-import com.winter.wplayer.room.Song
-import com.winter.wplayer.ui.theme.Dimens
+import com.winter.hagu.IndexHolder
+import com.winter.hagu.MusicListViewModel
+import com.winter.hagu.MusicPlayerViewModel
+import com.winter.hagu.R
+import com.winter.hagu.room.Song
+import com.winter.hagu.ui.theme.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -391,7 +390,7 @@ fun RequestPermission(
                         onPermissionsGranted()
                     } else {
                         val intent = Intent(
-                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.fromParts("package", context.packageName, null)
                         )
                         context.startActivity(intent)

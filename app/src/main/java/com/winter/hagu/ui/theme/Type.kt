@@ -1,4 +1,4 @@
-package com.winter.wplayer.ui.theme
+package com.winter.hagu.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
@@ -7,7 +7,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /**
- * Only the roles WPlayer actually uses are overridden; everything else keeps
+ * Only the roles hagu actually uses are overridden; everything else keeps
  * the Material 3 baseline so text still scales with the system font setting.
  */
 val AppTypography = Typography(

@@ -1,7 +1,6 @@
-package com.winter.wplayer
+package com.winter.hagu
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -25,14 +24,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.room.Room
-import com.winter.wplayer.room.AppDataBase
-import com.winter.wplayer.room.PlaylistRepository
-import com.winter.wplayer.ui.HomeScreen
-import com.winter.wplayer.ui.PlayScreen
-import com.winter.wplayer.ui.PlaylistDetailScreen
-import com.winter.wplayer.ui.PlaylistManageScreen
-import com.winter.wplayer.ui.RequestPermission
-import com.winter.wplayer.ui.theme.AppTheme
+import com.winter.hagu.room.AppDataBase
+import com.winter.hagu.room.PlaylistRepository
+import com.winter.hagu.ui.HomeScreen
+import com.winter.hagu.ui.PlayScreen
+import com.winter.hagu.ui.PlaylistDetailScreen
+import com.winter.hagu.ui.PlaylistManageScreen
+import com.winter.hagu.ui.RequestPermission
+import com.winter.hagu.ui.theme.AppTheme
 
 
 class MainActivity : ComponentActivity() {

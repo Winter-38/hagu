@@ -27,6 +27,6 @@ and it will implement more features in the future
 ### Build from source
 ```bash
 git clone https://github.com/Winter-38/hagu.git
-cd WPlayer
+cd hagu
 ./gradlew assembleRelease 
 ```

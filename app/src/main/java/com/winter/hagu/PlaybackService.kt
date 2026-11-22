@@ -1,4 +1,4 @@
-package com.winter.wplayer
+package com.winter.hagu
 
 import android.util.Log
 import androidx.datastore.preferences.core.edit

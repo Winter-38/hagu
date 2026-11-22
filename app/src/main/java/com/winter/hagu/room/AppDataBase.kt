@@ -1,4 +1,4 @@
-package com.winter.wplayer.room
+package com.winter.hagu.room
 
 import android.content.Context
 import android.net.Uri

@@ -1,4 +1,4 @@
-package com.winter.wplayer.room
+package com.winter.hagu.room
 
 import androidx.room.Dao
 import androidx.room.Delete

@@ -26,5 +26,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "WPlayer"
+rootProject.name = "hagu"
 include(":app")

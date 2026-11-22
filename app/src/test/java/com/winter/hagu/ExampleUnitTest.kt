@@ -1,4 +1,4 @@
-package com.winter.wplayer
+package com.winter.hagu
 
 import org.junit.Test
 

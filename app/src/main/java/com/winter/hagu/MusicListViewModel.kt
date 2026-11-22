@@ -1,4 +1,4 @@
-package com.winter.wplayer
+package com.winter.hagu
 
 import android.app.Application
 import android.net.Uri
@@ -9,17 +9,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.application
 import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.viewModelScope
-import androidx.media3.common.MediaItem
-import com.winter.wplayer.room.PlaylistRepository
-import com.winter.wplayer.room.Song
-import kotlinx.coroutines.flow.Flow
+import com.winter.hagu.room.PlaylistRepository
+import com.winter.hagu.room.Song
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.nio.channels.Selector
 import kotlin.collections.emptyList
 
 class MusicListViewModel(

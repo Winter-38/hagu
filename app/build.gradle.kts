@@ -13,13 +13,13 @@ plugins {
 }
 
 android {
-    namespace = "com.winter.wplayer"
+    namespace = "com.winter.hagu"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.winter.wplayer"
+        applicationId = "com.winter.hagu"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

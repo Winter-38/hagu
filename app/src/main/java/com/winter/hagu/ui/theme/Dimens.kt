@@ -1,4 +1,4 @@
-package com.winter.wplayer.ui.theme
+package com.winter.hagu.ui.theme
 
 import androidx.compose.ui.unit.dp
 

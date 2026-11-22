@@ -1,4 +1,4 @@
-package com.winter.wplayer.ui.theme
+package com.winter.hagu.ui.theme
 import android.content.Context
 import android.os.Build
 import android.view.accessibility.AccessibilityManager
@@ -252,7 +252,7 @@ private fun isHighContrastEnabled(context: Context): Boolean {
 @Composable
 fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+. Set to false to always use the WPlayer palette.
+    // Dynamic color is available on Android 12+. Set to false to always use the hagu palette.
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {

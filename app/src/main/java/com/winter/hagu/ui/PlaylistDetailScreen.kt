@@ -1,4 +1,4 @@
-package com.winter.wplayer.ui
+package com.winter.hagu.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,10 +31,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.winter.wplayer.MusicListViewModel
-import com.winter.wplayer.R
-import com.winter.wplayer.room.Song
-import com.winter.wplayer.ui.theme.Dimens
+import com.winter.hagu.MusicListViewModel
+import com.winter.hagu.R
+import com.winter.hagu.room.Song
+import com.winter.hagu.ui.theme.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

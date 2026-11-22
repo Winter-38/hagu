@@ -1,10 +1,10 @@
-package com.winter.wplayer.ui.theme
+package com.winter.hagu.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-/** Material 3 shape scale used across WPlayer. */
+/** Material 3 shape scale used across hagu. */
 val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),

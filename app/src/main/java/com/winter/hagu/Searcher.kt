@@ -1,4 +1,4 @@
-package com.winter.wplayer
+package com.winter.hagu
 
 import android.content.ContentUris
 import android.content.Context
@@ -6,7 +6,7 @@ import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.core.net.toUri
-import com.winter.wplayer.room.Song
+import com.winter.hagu.room.Song
 
 class Searcher(context: Context) {
     val audioList = mutableListOf<Song>()

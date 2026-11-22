@@ -1,4 +1,4 @@
-package com.winter.wplayer
+package com.winter.hagu
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -17,7 +17,7 @@ object ConfigHolder {
     val MEDIA_LOADED = booleanPreferencesKey("media_loaded")
     val SONG_ORDER = stringPreferencesKey("song_order")
     val SONG_SORT = stringPreferencesKey("song_sort") //ASC or DESC
-    val QUEUE = stringPreferencesKey("queue") // JSON: [{"id":"...","uri":"..."}]
+    val QUEUE = stringPreferencesKey("queue") // JSON: [ {"id":"...","uri":"..."} ]
     val QUEUE_INDEX = intPreferencesKey("queue_index")
     val QUEUE_POSITION = longPreferencesKey("queue_position")
 }
