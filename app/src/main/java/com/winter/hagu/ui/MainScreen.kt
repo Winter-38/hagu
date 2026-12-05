@@ -67,7 +67,7 @@ import com.winter.hagu.ui.theme.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TopBar(musicListViewModel: MusicListViewModel, onNavToSetting: () -> Unit) {
+fun TopBar(musicListViewModel: MusicListViewModel, onNavToSetting: () -> Unit, onNavToSearch: () -> Unit) {
 
     var menuExpanded by remember { mutableStateOf(false) }
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
@@ -83,6 +83,12 @@ fun TopBar(musicListViewModel: MusicListViewModel, onNavToSetting: () -> Unit) {
         },
         actions = {
             Box {
+                IconButton(onClick = { onNavToSearch() }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_left),
+                        contentDescription = stringResource(R.string.search)
+                    )
+                }
                 IconButton(onClick = { menuExpanded = true }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_dots),
@@ -213,16 +219,18 @@ fun HomeScreen(
     musicListViewModel: MusicListViewModel,
     musicPlayerViewModel: MusicPlayerViewModel,
     onNavToSettings: () -> Unit,
+    onNavToSearch: () -> Unit,
     onNavToPlayScreen: () -> Unit
 ) {
     val songs by musicListViewModel.songLists.collectAsStateWithLifecycle()
     val isPlaying by musicPlayerViewModel.isPlaying.collectAsStateWithLifecycle()
     val controller by musicPlayerViewModel.controller.collectAsStateWithLifecycle()
     val currentIndex by IndexHolder.currentIndex.collectAsStateWithLifecycle()
-    val currentSong = if (!songs.isEmpty()) songs[currentIndex] else null
+    val currentMediaId by IndexHolder.currentMediaId.collectAsStateWithLifecycle()
+    val currentSong = songs.firstOrNull{ it.songId.toString() == currentMediaId} ?: songs.getOrNull(currentIndex)
 
     Scaffold(
-        topBar = { TopBar(musicListViewModel, onNavToSettings) },
+        topBar = { TopBar(musicListViewModel, onNavToSettings, onNavToSearch) },
         bottomBar = {
             MiniPlayerBar(
                 song = currentSong,

@@ -130,39 +130,6 @@ class MusicPlayerViewModel(app: Application): AndroidViewModel(app) {
         }
     }
 
-    /* fun syncQueue(items: List<MediaItem>) {
-        if (items.isEmpty()) return
-        val controller = _controller.value ?: return
-
-        val ids = items.map { it.mediaId }
-        if (ids == queueIds) return
-        queueIds = ids
-
-        val currentId = controller.currentMediaItem?.mediaId
-        val newIndex = if (currentId == null) 0
-            else items.indexOfFirst { it.mediaId == currentId }.takeIf { it >= 0 } ?: 0
-        val keepPos = currentId != null && items[newIndex].mediaId == currentId
-        val pos = if (keepPos) controller.currentPosition else 0L
-        val wasPlaying = controller.isPlaying
-
-        controller.setMediaItems(items, newIndex, pos)
-        controller.prepare()
-        if (wasPlaying) controller.play()
-
-        IndexHolder.update(currentId)
-
-        if (!restored) {
-            restored = true
-            viewModelScope.launch {
-                val config = datastore.data.first()
-                isRestoring = true
-                controller.repeatMode = config[ConfigHolder.REPEAT_MODE] ?: Player.REPEAT_MODE_OFF
-                controller.shuffleModeEnabled = config[ConfigHolder.SHUFFLE] ?: false
-                isRestoring = false
-            }
-        }
-    } */
-
     fun playSong(songs: List<Song>, index: Int) {
         val controller = _controller.value ?: return
         val mediaItems = songs.map {

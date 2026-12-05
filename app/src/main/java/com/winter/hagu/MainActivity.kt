@@ -17,6 +17,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -32,6 +33,8 @@ import com.winter.hagu.ui.PlaylistDetailScreen
 import com.winter.hagu.ui.PlaylistManageScreen
 import com.winter.hagu.ui.RequestPermission
 import com.winter.hagu.ui.theme.AppTheme
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 
 class MainActivity : ComponentActivity() {
@@ -153,7 +156,12 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             onPlay = { playlist ->
-
+                                lifecycleScope.launch {
+                                    val songs = musicListViewModel.getPlaylistSongs(playlist.playlistId).first()
+                                    if (songs.isNotEmpty()) {
+                                        musicPlayerViewModel.playSong(songs, 0)
+                                    }
+                                }
                             },
                             onRemove = { playlistId ->
                                 musicListViewModel.removePlaylist(playlistId)

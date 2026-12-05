@@ -30,6 +30,7 @@ class PlaybackService: MediaSessionService() {
     private val listener = object: Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             IndexHolder.update(player.currentMediaItemIndex)
+            IndexHolder.updateMediaId(mediaItem?.mediaId)
             persist()
         }
 
@@ -116,6 +117,7 @@ class PlaybackService: MediaSessionService() {
             player.prepare() // load, but stay paused
             if (player.playWhenReady) player.play() // honor a play press that raced the restore
             IndexHolder.update(index)
+            IndexHolder.updateMediaId(player.currentMediaItem?.mediaId)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to restore playback state", e)
         }
@@ -130,9 +132,14 @@ class PlaybackService: MediaSessionService() {
 object IndexHolder {
     private val _currentIndex = MutableStateFlow(0)
     val currentIndex = _currentIndex.asStateFlow()
+    private val _currentMediaId = MutableStateFlow<String?>(null)
+    val currentMediaId = _currentMediaId.asStateFlow()
 
     fun update(value: Int){
         _currentIndex.value = value
+    }
+    fun updateMediaId(value: String?){
+        _currentMediaId.value = value
     }
 }
 

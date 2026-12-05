@@ -54,7 +54,7 @@ fun PlaylistManageScreen(
     // Dialog state is hoisted out of the list so it is always about the tapped playlist.
     var pendingDelete by remember { mutableStateOf<Playlist?>(null) }
     var showCreate by remember { mutableStateOf(false) }
-    var expanded by remember { mutableStateOf(false) }
+    var menuPlaylistId by remember { mutableStateOf<Long?>(null) }
 
     Scaffold(
         topBar = {
@@ -97,14 +97,14 @@ fun PlaylistManageScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(Dimens.listGap)
             ) {
-                items(playlists, key = { it.playlistId }) { playlist ->
+                items(playlists, key = { it.playlistId } ) { playlist ->
                     ListItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(MaterialTheme.shapes.small)
                             .combinedClickable(
                                 onClick = { onOpenPlaylist(playlist.playlistId) },
-                                onLongClick = { expanded = true }
+                                onLongClick = { menuPlaylistId = playlist.playlistId }
                             ),
 
                         colors = ListItemDefaults.colors(
@@ -135,13 +135,13 @@ fun PlaylistManageScreen(
                                 )
                             }
                             DropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false }
+                                expanded = menuPlaylistId == playlist.playlistId,
+                                onDismissRequest = { menuPlaylistId = null }
                             ) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.play_button)) },
                                     onClick = {
-                                        expanded = false
+                                        menuPlaylistId = null
                                         onPlay(playlist)
                                     },
                                     leadingIcon = {

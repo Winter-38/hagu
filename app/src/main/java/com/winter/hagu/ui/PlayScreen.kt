@@ -59,7 +59,8 @@ fun PlayScreen(onBack: () -> Unit) {
 
     val songs by musicListViewModel.songLists.collectAsStateWithLifecycle()
     val currentIndex by IndexHolder.currentIndex.collectAsStateWithLifecycle()
-    val currentSong = if (!songs.isEmpty()) songs[currentIndex] else null
+    val currentMediaId by IndexHolder.currentMediaId.collectAsStateWithLifecycle()
+    val currentSong = songs.firstOrNull{ it.songId.toString() == currentMediaId } ?: songs.getOrNull(currentIndex)
 
     val controller by musicPlayerViewModel.controller.collectAsStateWithLifecycle()
     val isPlaying by musicPlayerViewModel.isPlaying.collectAsStateWithLifecycle()
