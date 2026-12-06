@@ -32,6 +32,7 @@ import com.winter.hagu.ui.PlayScreen
 import com.winter.hagu.ui.PlaylistDetailScreen
 import com.winter.hagu.ui.PlaylistManageScreen
 import com.winter.hagu.ui.RequestPermission
+import com.winter.hagu.ui.SearchScreen
 import com.winter.hagu.ui.theme.AppTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -66,7 +67,7 @@ class MainActivity : ComponentActivity() {
                 }
                 val navController = rememberNavController()
                 RequestPermission {
-                    musicListViewModel.search()
+                    musicListViewModel.initLoad()
                 }
                 NavHost(
                     navController = navController,
@@ -121,6 +122,11 @@ class MainActivity : ComponentActivity() {
                             },
                             onNavToPlayScreen = {
                                 navController.navigate("play_screen") {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onNavToSearch = {
+                                navController.navigate("search_screen") {
                                     launchSingleTop = true
                                 }
                             }
@@ -178,6 +184,23 @@ class MainActivity : ComponentActivity() {
                             playlistId = playlistId,
                             musicListViewModel = musicListViewModel,
                             onBack = { navController.popBackStack() }
+                        )
+                    }
+                    composable("search_screen") {
+                        SearchScreen(
+                            musicPlayerViewModel = musicPlayerViewModel,
+                            musicListViewModel = musicListViewModel,
+                            onSearch = { keyword ->
+                                musicListViewModel.searchSongs(keyword)
+                            },
+                            onNavToPlayScreen = {
+                                navController.navigate("play_screen") {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onNavBack = {
+                                navController.popBackStack()
+                            }
                         )
                     }
                 }

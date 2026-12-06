@@ -45,4 +45,7 @@ class PlaylistRepository(
 
     suspend fun removePlaylist(playlistId: Long) =
         playlistDao.deleteById(playlistId)
+
+    fun searchSongs(keyword: String) =
+        songDao.search(keyword)
 }

@@ -11,13 +11,20 @@ import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.viewModelScope
 import com.winter.hagu.room.PlaylistRepository
 import com.winter.hagu.room.Song
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.collections.emptyList
+import kotlin.time.Duration.Companion.milliseconds
 
 class MusicListViewModel(
     app: Application,
@@ -52,7 +59,25 @@ class MusicListViewModel(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
-    fun search() { //init function
+
+    private val _searchKeyword = MutableStateFlow("")
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class,
+        kotlinx.coroutines.FlowPreview::class)
+    val searchList: StateFlow<List<Song>> = _searchKeyword
+        .map { it.trim() }
+        .debounce(120.milliseconds)
+        .flatMapLatest { repo.searchSongs(it) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    fun searchSongs(keyword: String) {
+        _searchKeyword.value = keyword
+    }
+    fun initLoad() { //init function
         viewModelScope.launch {
             val config = dataStore.data.first()
             _loaded = config[ConfigHolder.MEDIA_LOADED] ?: false

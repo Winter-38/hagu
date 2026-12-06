@@ -98,8 +98,8 @@ fun PlaylistDetailScreen(
                     .fillMaxSize()
                     .padding(innerPadding),
                 contentPadding = PaddingValues(
-                    start = Dimens.screenHPadding,
-                    end = Dimens.screenHPadding,
+                    start = Dimens.leftRightPadding,
+                    end = Dimens.leftRightPadding,
                     top = 8.dp,
                     bottom = 8.dp
                 ),
@@ -126,7 +126,7 @@ fun PlaylistDetailScreen(
                 Text(
                     text = stringResource(R.string.add_songs_to, playlist?.name ?: ""),
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = Dimens.screenHPadding)
+                    modifier = Modifier.padding(horizontal = Dimens.leftRightPadding)
                 )
                 Spacer(Modifier.height(8.dp))
                 Box(Modifier.fillMaxHeight(0.6f)) {

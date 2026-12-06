@@ -38,10 +38,6 @@ import com.winter.hagu.R
 import com.winter.hagu.room.Song
 import com.winter.hagu.ui.theme.Dimens
 
-/**
- * Square album art with a consistent placeholder, so covers never stretch to
- * the width of their row.
- */
 @Composable
 fun SongCover(
     coverUri: Uri?,
@@ -145,8 +141,8 @@ fun SongItems(
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(
-            start = Dimens.screenHPadding,
-            end = Dimens.screenHPadding,
+            start = Dimens.leftRightPadding,
+            end = Dimens.leftRightPadding,
             top = 8.dp,
             bottom = 8.dp
         ),

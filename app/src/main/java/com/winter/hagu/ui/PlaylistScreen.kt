@@ -90,8 +90,8 @@ fun PlaylistManageScreen(
                     .fillMaxSize()
                     .padding(innerPadding),
                 contentPadding = PaddingValues(
-                    start = Dimens.screenHPadding,
-                    end = Dimens.screenHPadding,
+                    start = Dimens.leftRightPadding,
+                    end = Dimens.leftRightPadding,
                     top = 8.dp,
                     bottom = 8.dp
                 ),

@@ -83,17 +83,19 @@ fun TopBar(musicListViewModel: MusicListViewModel, onNavToSetting: () -> Unit, o
         },
         actions = {
             Box {
-                IconButton(onClick = { onNavToSearch() }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_left),
-                        contentDescription = stringResource(R.string.search)
-                    )
-                }
-                IconButton(onClick = { menuExpanded = true }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_dots),
-                        contentDescription = stringResource(R.string.others)
-                    )
+                Row {
+                    IconButton(onClick = onNavToSearch) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_search),
+                            contentDescription = stringResource(R.string.search)
+                        )
+                    }
+                    IconButton(onClick = { menuExpanded = true }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_dots),
+                            contentDescription = stringResource(R.string.others)
+                        )
+                    }
                 }
                 DropdownMenu(
                     expanded = menuExpanded,
@@ -168,7 +170,7 @@ private fun SortSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Dimens.screenHPadding)
+                .padding(horizontal = Dimens.leftRightPadding)
                 .padding(bottom = 24.dp)
         ) {
             Text(
@@ -258,8 +260,8 @@ fun HomeScreen(
                     .fillMaxSize()
                     .padding(innerPadding),
                 contentPadding = PaddingValues(
-                    start = Dimens.screenHPadding,
-                    end = Dimens.screenHPadding,
+                    start = Dimens.leftRightPadding,
+                    end = Dimens.leftRightPadding,
                     top = 8.dp,
                     bottom = 8.dp
                 ),
@@ -277,7 +279,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun MiniPlayerBar(
+fun MiniPlayerBar(
     song: Song?,
     isPlaying: Boolean,
     onTogglePlay: () -> Unit,

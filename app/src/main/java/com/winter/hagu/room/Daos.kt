@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 @Dao
 interface SongDao {
@@ -24,6 +25,14 @@ interface SongDao {
 
     @Delete
     suspend fun delete(songs: Song)
+
+    @Query("""
+        SELECT * FROM songs
+        WHERE title LIKE '%' || :keyword || '%'
+        OR album LIKE '%' || :keyword || '%'
+        OR artist LIKE '%' || :keyword || '%'
+    """)
+    fun search(keyword: String): Flow<List<Song>>
 }
 
 @Dao
