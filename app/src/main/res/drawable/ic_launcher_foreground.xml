@@ -3,29 +3,35 @@
     android:height="200dp"
     android:viewportWidth="200"
     android:viewportHeight="200">
-  <path
-      android:pathData="M100,50A50,50 0,0 1,150 100"
-      android:strokeWidth="4"
-      android:fillColor="#00000000"
-      android:strokeColor="#FFFFFF"
-      android:strokeLineCap="round"/>
-  <path
-      android:pathData="M50,100A50,50 0,0 0,100 150"
-      android:strokeWidth="4"
-      android:fillColor="#00000000"
-      android:strokeColor="#FFFFFF"
-      android:strokeLineCap="round"/>
-  <path
-      android:pathData="M100,50m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0"
-      android:strokeWidth="2.5"
-      android:fillColor="#00000000"
-      android:strokeColor="#FFFFFF"/>
-  <path
-      android:pathData="M100,150m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0"
-      android:strokeWidth="2.5"
-      android:fillColor="#00000000"
-      android:strokeColor="#FFFFFF"/>
-  <path
-      android:pathData="M89,82l0,36l30,-18z"
-      android:fillColor="#FFFFFF"/>
+  <group
+      android:pivotX="100"
+      android:pivotY="100"
+      android:scaleX="0.8"
+      android:scaleY="0.8">
+    <path
+        android:pathData="M100,50A50,50 0,0 1,150 100"
+        android:strokeWidth="4"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M50,100A50,50 0,0 0,100 150"
+        android:strokeWidth="4"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M100,50m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0"
+        android:strokeWidth="2.5"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"/>
+    <path
+        android:pathData="M100,150m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0"
+        android:strokeWidth="2.5"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"/>
+    <path
+        android:pathData="M89,82l0,36l30,-18z"
+        android:fillColor="#FFFFFF"/>
+  </group>
 </vector>
