@@ -17,7 +17,8 @@ object ConfigHolder {
     val MEDIA_LOADED = booleanPreferencesKey("media_loaded")
     val SONG_ORDER = stringPreferencesKey("song_order")
     val SONG_SORT = stringPreferencesKey("song_sort") //ASC or DESC
-    val QUEUE = stringPreferencesKey("queue") // JSON: [ {"id":"...","uri":"..."} ]
+    val SEARCH_MODE = intPreferencesKey("search_mode")
+    val QUEUE = stringPreferencesKey("queue") // JSON
     val QUEUE_INDEX = intPreferencesKey("queue_index")
     val QUEUE_POSITION = longPreferencesKey("queue_position")
 }

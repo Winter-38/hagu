@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
@@ -35,6 +36,7 @@ class MusicListViewModel(
     private val sortPrefs = dataStore.data.map {
         (it[ConfigHolder.SONG_ORDER] ?: "TITLE") to (it[ConfigHolder.SONG_SORT] ?: "ASC")
     }
+
 
     val configSort: StateFlow<Pair<String, String>> =
         sortPrefs.stateIn(
@@ -61,13 +63,14 @@ class MusicListViewModel(
         )
 
     private val _searchKeyword = MutableStateFlow("")
+    private var _searchMode = 0
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class,
         kotlinx.coroutines.FlowPreview::class)
     val searchList: StateFlow<List<Song>> = _searchKeyword
         .map { it.trim() }
         .debounce(120.milliseconds)
-        .flatMapLatest { repo.searchSongs(it) }
+        .flatMapLatest { repo.searchSongs(it, _searchMode) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -77,10 +80,17 @@ class MusicListViewModel(
     fun searchSongs(keyword: String) {
         _searchKeyword.value = keyword
     }
+
+    fun setSearchMode(value: Int) {
+        viewModelScope.launch {
+            dataStore.edit { it[ConfigHolder.SEARCH_MODE] = value }
+        }
+    }
     fun initLoad() { //init function
         viewModelScope.launch {
             val config = dataStore.data.first()
             _loaded = config[ConfigHolder.MEDIA_LOADED] ?: false
+            _searchMode = config[ConfigHolder.SEARCH_MODE] ?: 0
 
             if (!_loaded) {
                 val searcher = Searcher(application)

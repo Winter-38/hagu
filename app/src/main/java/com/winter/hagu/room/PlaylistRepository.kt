@@ -46,6 +46,12 @@ class PlaylistRepository(
     suspend fun removePlaylist(playlistId: Long) =
         playlistDao.deleteById(playlistId)
 
-    fun searchSongs(keyword: String) =
-        songDao.search(keyword)
+    fun searchSongs(keyword: String, mode: Int): Flow<List<Song>> {
+        val list = when (mode) {
+            1 -> songDao.searchArtist(keyword)
+            2 -> songDao.searchAlbum(keyword)
+            else -> songDao.searchTitle(keyword) //include 0
+        }
+        return list
+    }
 }

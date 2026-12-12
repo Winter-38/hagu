@@ -29,10 +29,22 @@ interface SongDao {
     @Query("""
         SELECT * FROM songs
         WHERE title LIKE '%' || :keyword || '%'
-        OR album LIKE '%' || :keyword || '%'
-        OR artist LIKE '%' || :keyword || '%'
     """)
-    fun search(keyword: String): Flow<List<Song>>
+    fun searchTitle(keyword: String): Flow<List<Song>>
+
+    @Query("""
+        SELECT * FROM songs
+        WHERE artist LIKE '%' || :keyword || '%'
+    """
+    )
+    fun searchArtist(keyword: String): Flow<List<Song>>
+
+    @Query("""
+       SELECT * FROM songs
+        WHERE album LIKE '%' || :keyword || '%'
+    """
+    )
+    fun searchAlbum(keyword: String): Flow<List<Song>>
 }
 
 @Dao
