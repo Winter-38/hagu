@@ -1,6 +1,7 @@
 package com.winter.hagu
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -33,6 +34,7 @@ import com.winter.hagu.ui.PlaylistDetailScreen
 import com.winter.hagu.ui.PlaylistManageScreen
 import com.winter.hagu.ui.RequestPermission
 import com.winter.hagu.ui.SearchScreen
+import com.winter.hagu.ui.SettingScreen
 import com.winter.hagu.ui.theme.AppTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -115,7 +117,7 @@ class MainActivity : ComponentActivity() {
                         HomeScreen(
                             musicListViewModel = musicListViewModel,
                             musicPlayerViewModel = musicPlayerViewModel,
-                            onNavToSettings = {
+                            onNavToPlaylist = {
                                 navController.navigate("playlist_manage_screen") {
                                     launchSingleTop = true
                                 }
@@ -127,6 +129,11 @@ class MainActivity : ComponentActivity() {
                             },
                             onNavToSearch = {
                                 navController.navigate("search_screen") {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onNavToSettings = {
+                                navController.navigate("settings_screen") {
                                     launchSingleTop = true
                                 }
                             }
@@ -201,6 +208,12 @@ class MainActivity : ComponentActivity() {
                             onNavBack = {
                                 navController.popBackStack()
                             }
+                        )
+                    }
+                    composable("settings_screen") {
+                        SettingScreen(
+                            musicListViewModel = musicListViewModel,
+                            onNavBack = { navController.popBackStack() }
                         )
                     }
                 }

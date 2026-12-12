@@ -67,7 +67,10 @@ import com.winter.hagu.ui.theme.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TopBar(musicListViewModel: MusicListViewModel, onNavToSetting: () -> Unit, onNavToSearch: () -> Unit) {
+fun TopBar(musicListViewModel: MusicListViewModel,
+           onNavToPlaylist: () -> Unit,
+           onNavToSearch: () -> Unit,
+           onNavToSettings: () -> Unit) {
 
     var menuExpanded by remember { mutableStateOf(false) }
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
@@ -112,7 +115,7 @@ fun TopBar(musicListViewModel: MusicListViewModel, onNavToSetting: () -> Unit, o
                         text = { Text(stringResource(R.string.playlists)) },
                         onClick = {
                             menuExpanded = false
-                            onNavToSetting()
+                            onNavToPlaylist()
                         }
                     )
                     DropdownMenuItem(
@@ -120,6 +123,13 @@ fun TopBar(musicListViewModel: MusicListViewModel, onNavToSetting: () -> Unit, o
                         onClick = {
                             menuExpanded = false
                             musicListViewModel.rescan()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.settings)) },
+                        onClick = {
+                            menuExpanded = false
+                            onNavToSettings()
                         }
                     )
                 }
@@ -220,8 +230,9 @@ private fun SortSheet(
 fun HomeScreen(
     musicListViewModel: MusicListViewModel,
     musicPlayerViewModel: MusicPlayerViewModel,
-    onNavToSettings: () -> Unit,
+    onNavToPlaylist: () -> Unit,
     onNavToSearch: () -> Unit,
+    onNavToSettings: () -> Unit,
     onNavToPlayScreen: () -> Unit
 ) {
     val songs by musicListViewModel.songLists.collectAsStateWithLifecycle()
@@ -232,7 +243,7 @@ fun HomeScreen(
     val currentSong = songs.firstOrNull{ it.songId.toString() == currentMediaId} ?: songs.getOrNull(currentIndex)
 
     Scaffold(
-        topBar = { TopBar(musicListViewModel, onNavToSettings, onNavToSearch) },
+        topBar = { TopBar(musicListViewModel, onNavToPlaylist, onNavToSearch, onNavToSettings) },
         bottomBar = {
             MiniPlayerBar(
                 song = currentSong,

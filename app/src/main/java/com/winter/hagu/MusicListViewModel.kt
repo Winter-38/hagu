@@ -2,6 +2,8 @@ package com.winter.hagu
 
 import android.app.Application
 import android.net.Uri
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
@@ -63,14 +65,15 @@ class MusicListViewModel(
         )
 
     private val _searchKeyword = MutableStateFlow("")
-    private var _searchMode = 0
+    private val _searchMode = MutableStateFlow(0)
+    val searchMode = _searchMode.asStateFlow()
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class,
         kotlinx.coroutines.FlowPreview::class)
     val searchList: StateFlow<List<Song>> = _searchKeyword
         .map { it.trim() }
         .debounce(120.milliseconds)
-        .flatMapLatest { repo.searchSongs(it, _searchMode) }
+        .flatMapLatest { repo.searchSongs(it, _searchMode.value) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -90,7 +93,7 @@ class MusicListViewModel(
         viewModelScope.launch {
             val config = dataStore.data.first()
             _loaded = config[ConfigHolder.MEDIA_LOADED] ?: false
-            _searchMode = config[ConfigHolder.SEARCH_MODE] ?: 0
+            _searchMode.value = config[ConfigHolder.SEARCH_MODE] ?: 0
 
             if (!_loaded) {
                 val searcher = Searcher(application)
