@@ -1,5 +1,6 @@
 package com.winter.hagu.ui
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,7 +33,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.winter.hagu.IndexHolder
 import com.winter.hagu.MusicListViewModel
+import com.winter.hagu.MusicPlayerViewModel
 import com.winter.hagu.R
 import com.winter.hagu.room.Song
 import com.winter.hagu.ui.theme.Dimens
@@ -41,7 +45,9 @@ import com.winter.hagu.ui.theme.Dimens
 fun PlaylistDetailScreen(
     playlistId: Long,
     musicListViewModel: MusicListViewModel,
-    onBack: () -> Unit
+    musicPlayerViewModel: MusicPlayerViewModel,
+    onNavToPlayScreen: () -> Unit,
+    onNavBack: () -> Unit
 ) {
     val playlists by musicListViewModel.playlists.collectAsStateWithLifecycle()
     val playlist = playlists.firstOrNull { it.playlistId == playlistId }
@@ -51,6 +57,11 @@ fun PlaylistDetailScreen(
     }
     val songs by playlistSongsFlow.collectAsStateWithLifecycle(initialValue = emptyList<Song>())
     val allSongs by musicListViewModel.songLists.collectAsStateWithLifecycle()
+    val isPlaying by musicPlayerViewModel.isPlaying.collectAsStateWithLifecycle()
+    val controller by musicPlayerViewModel.controller.collectAsStateWithLifecycle()
+    val currentIndex by IndexHolder.currentIndex.collectAsStateWithLifecycle()
+    val currentMediaId by IndexHolder.currentMediaId.collectAsStateWithLifecycle()
+    val currentSong = songs.firstOrNull{ it.songId.toString() == currentMediaId} ?: songs.getOrNull(currentIndex)
 
     // Songs of the library that are not in this playlist yet.
     val availableSongs = remember(allSongs, songs) {
@@ -66,7 +77,7 @@ fun PlaylistDetailScreen(
             TopAppBar(
                 title = { Text(playlist?.name ?: stringResource(R.string.playlists)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onNavBack) {
                         Icon(
                             painter = painterResource(R.drawable.ic_arrow_left),
                             contentDescription = stringResource(R.string.back_button)
@@ -84,6 +95,21 @@ fun PlaylistDetailScreen(
                         )
                     }
                 }
+            )
+        },
+        bottomBar = {
+            MiniPlayerBar(
+                song = currentSong,
+                isPlaying = (isPlaying == true),
+                onTogglePlay = {
+                    when {
+                        isPlaying == true -> musicPlayerViewModel.pause()
+                        controller?.mediaItemCount == 0 && songs.isNotEmpty() ->
+                            musicPlayerViewModel.playSong(songs, currentIndex.coerceIn(0, songs.lastIndex))
+                        else -> musicPlayerViewModel.play()
+                    }
+                },
+                onClick = onNavToPlayScreen
             )
         }
     ) { innerPadding ->
@@ -105,9 +131,12 @@ fun PlaylistDetailScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(Dimens.listGap)
             ) {
-                items(songs, key = { it.songId }) { song ->
+                itemsIndexed(songs) { index, song ->
                     SongRow(
                         song = song,
+                        onClick = {
+                            musicPlayerViewModel.playSong(songs, index)
+                        },
                         onRemove = {
                             musicListViewModel.removeFromPlaylist(playlistId, song.songId)
                         }

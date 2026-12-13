@@ -189,7 +189,13 @@ class MainActivity : ComponentActivity() {
                         PlaylistDetailScreen(
                             playlistId = playlistId,
                             musicListViewModel = musicListViewModel,
-                            onBack = { navController.popBackStack() }
+                            musicPlayerViewModel = musicPlayerViewModel,
+                            onNavToPlayScreen = {
+                                navController.navigate("play_screen") {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onNavBack = { navController.popBackStack() }
                         )
                     }
                     composable("search_screen") {
