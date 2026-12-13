@@ -31,9 +31,9 @@ import com.winter.hagu.ui.theme.Dimens
 fun SettingScreen(musicListViewModel: MusicListViewModel, onNavBack: () -> Unit) {
     val searchMode by musicListViewModel.searchMode.collectAsStateWithLifecycle()
     val searchText = when (searchMode) {
-        1 -> "Artist"
-        2 -> "Album"
-        else -> "Title"
+        1 -> stringResource(R.string.artist)
+        2 -> stringResource(R.string.album)
+        else -> stringResource(R.string.title)
     }
     var showExpend by remember { mutableStateOf(false) }
     Scaffold(
@@ -60,6 +60,7 @@ fun SettingScreen(musicListViewModel: MusicListViewModel, onNavBack: () -> Unit)
                     vertical = Dimens.upDownPadding
                 )
         ) {
+            Text(stringResource(R.string.search_mode))
             Box {
                 Button(
                     onClick = { showExpend = !showExpend }
@@ -71,15 +72,15 @@ fun SettingScreen(musicListViewModel: MusicListViewModel, onNavBack: () -> Unit)
                     onDismissRequest = { showExpend = false }
                 ) {
                     DropdownMenuItem(
-                        text = { Text("title") },
+                        text = { Text(stringResource(R.string.title)) },
                         onClick = { musicListViewModel.setSearchMode(0) }
                     )
                     DropdownMenuItem(
-                        text = { Text("artist") },
+                        text = { Text(stringResource(R.string.artist)) },
                         onClick = { musicListViewModel.setSearchMode(1) }
                     )
                     DropdownMenuItem(
-                        text = { Text("album") },
+                        text = { Text(stringResource(R.string.album)) },
                         onClick = { musicListViewModel.setSearchMode(2) }
                     )
                 }

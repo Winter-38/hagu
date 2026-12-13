@@ -8,7 +8,7 @@ import kotlinx.coroutines.withContext
 import androidx.core.net.toUri
 import com.winter.hagu.room.Song
 
-class Searcher(context: Context) {
+class Searcher {
     val audioList = mutableListOf<Song>()
 
     val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND ${MediaStore.Audio.Media.DURATION} > 10000"

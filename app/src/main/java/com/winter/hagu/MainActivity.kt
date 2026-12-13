@@ -1,7 +1,6 @@
 package com.winter.hagu
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -27,7 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.room.Room
 import com.winter.hagu.room.AppDataBase
-import com.winter.hagu.room.PlaylistRepository
+import com.winter.hagu.room.MusicListRepository
 import com.winter.hagu.ui.HomeScreen
 import com.winter.hagu.ui.PlayScreen
 import com.winter.hagu.ui.PlaylistDetailScreen
@@ -50,7 +49,7 @@ class MainActivity : ComponentActivity() {
     private val playlistSongDao by lazy { db.playlistSongDao() }
 
     private val repo by lazy {
-        PlaylistRepository(db, songDao, playlistDao, playlistSongDao)
+        MusicListRepository(db, songDao, playlistDao, playlistSongDao)
     }
     val musicListViewModel: MusicListViewModel by viewModels {
         MusicListViewModelFactory(application, repo)

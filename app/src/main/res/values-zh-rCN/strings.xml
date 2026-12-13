@@ -25,13 +25,16 @@
 
     <string name="sort">排序</string>
     <string name="search">搜索</string>
+    <string name="search_mode">搜索规则</string>
     <string name="rescan">重新扫描</string>
 
     <string name="title">标题</string>
+    <string name="artist">艺术家</string>
+    <string name="album">专辑</string>
     <string name="date_added">添加时间</string>
     <string name="date_modified">修改时间</string>
     <string name="size">大小</string>
-    <string name="artist">艺术家</string>
+
 
     <string name="sort_asc">正序</string>
     <string name="sort_desc">倒序</string>
@@ -51,7 +54,8 @@
     <string name="add_songs_to">向“%1$s”添加歌曲</string>
     <string name="remove_song">从播放列表移除</string>
     <string name="now_playing">正在播放</string>
-    <string name="empty_songs">还没有歌曲\n点“重新扫描”找找看</string>
+    <string name="empty_device_songs">没有找到歌曲</string>
+    <string name="empty_search_songs">没有匹配的歌曲</string>
     <string name="empty_playlists">还没有播放列表</string>
     <string name="empty_playlist_songs">这个播放列表还没有歌曲\n点右上角 + 添加</string>
     <string name="all_songs_added">所有歌曲都已加入这个播放列表</string>

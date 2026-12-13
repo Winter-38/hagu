@@ -24,13 +24,15 @@
 
     <string name="sort">Sort order</string>
     <string name="search">Search</string>
+    <string name="search_mode">Search mode</string>
     <string name="rescan">Rescan</string>
 
     <string name="title">Title</string>
+    <string name="artist">Artist</string>
+    <string name="album">Album</string>
     <string name="date_added">Date added</string>
     <string name="date_modified">Date modified</string>
     <string name="size">Size</string>
-    <string name="artist">Artist</string>
 
     <string name="sort_asc">Ascending</string>
     <string name="sort_desc">Descending</string>
@@ -49,8 +51,9 @@
     <string name="add_songs">Add songs</string>
     <string name="add_songs_to">Add songs to “%1$s”</string>
     <string name="remove_song">Remove from playlist</string>
-    <string name="now_playing">Now playing</string>
-    <string name="empty_songs">No songs yet.\nTap Rescan to look for music.</string>
+    <string name="now_playing">Playing</string>
+    <string name="empty_device_songs">No songs yet.\nTap Rescan to look for music.</string>
+    <string name="empty_search_songs">No search songs found</string>
     <string name="empty_playlists">No playlists yet.</string>
     <string name="empty_playlist_songs">No songs in this playlist yet.\nTap the + button to add some.</string>
     <string name="all_songs_added">All songs are already in this playlist.</string>

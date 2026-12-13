@@ -262,7 +262,7 @@ fun HomeScreen(
     ) { innerPadding ->
         if (songs.isEmpty()) {
             EmptyState(
-                text = stringResource(R.string.empty_songs),
+                text = stringResource(R.string.empty_device_songs),
                 modifier = Modifier.padding(innerPadding)
             )
         } else {

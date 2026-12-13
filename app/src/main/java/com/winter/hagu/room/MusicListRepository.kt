@@ -1,10 +1,11 @@
 package com.winter.hagu.room
 
 import android.net.Uri
+import android.util.Log
 import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
 
-class PlaylistRepository(
+class MusicListRepository(
     private val database: AppDataBase,
     private val songDao: SongDao,
     private val playlistDao: PlaylistDao,
@@ -47,11 +48,20 @@ class PlaylistRepository(
         playlistDao.deleteById(playlistId)
 
     fun searchSongs(keyword: String, mode: Int): Flow<List<Song>> {
-        val list = when (mode) {
-            1 -> songDao.searchArtist(keyword)
-            2 -> songDao.searchAlbum(keyword)
-            else -> songDao.searchTitle(keyword) //include 0
+        val k = keyword.trim()
+        if (k.isEmpty()) return songDao.getAll()
+        return when (mode) {
+            1 -> songDao.searchArtist(k)
+            2 -> songDao.searchAlbum(k)
+            else -> songDao.searchTitle(k) //include 0
         }
-        return list
+    }
+    suspend fun syncSongs(songs: List<Song>) {
+        database.withTransaction {
+            songDao.insertAll(songs)
+            val keep = songs.mapTo(HashSet()) { it.songId }
+            val stale = songDao.getAllIds().filterNot { it in keep }
+            stale.chunked(100).forEach { songDao.deleteByIds(it) }
+        }
     }
 }

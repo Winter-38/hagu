@@ -88,7 +88,7 @@ fun SearchScreen(musicListViewModel: MusicListViewModel,
                     when {
                         isPlaying == true -> musicPlayerViewModel.pause()
                         controller?.mediaItemCount == 0 && songs.isNotEmpty() ->
-                            musicPlayerViewModel.playSong(songs, currentIndex.coerceIn(0, searchList.lastIndex))
+                            musicPlayerViewModel.playSong(searchList, currentIndex.coerceIn(0, searchList.lastIndex))
                         else -> musicPlayerViewModel.play()
                     }
                 },
@@ -98,7 +98,7 @@ fun SearchScreen(musicListViewModel: MusicListViewModel,
     ) { innerPadding ->
         if (searchList.isEmpty()) {
             EmptyState(
-                text = stringResource(R.string.empty_songs),
+                text = stringResource(R.string.empty_search_songs),
                 modifier = Modifier.padding(innerPadding)
             )
         } else {

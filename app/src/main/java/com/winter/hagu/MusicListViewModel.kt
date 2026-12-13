@@ -2,8 +2,7 @@ package com.winter.hagu
 
 import android.app.Application
 import android.net.Uri
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
@@ -11,18 +10,16 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.application
 import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.viewModelScope
-import com.winter.hagu.room.PlaylistRepository
+import com.winter.hagu.room.MusicListRepository
 import com.winter.hagu.room.Song
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -31,7 +28,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class MusicListViewModel(
     app: Application,
-    private val repo: PlaylistRepository
+    private val repo: MusicListRepository
 ): AndroidViewModel(app) {
     private var _loaded = false
     private val dataStore = app.dataStore
@@ -70,16 +67,18 @@ class MusicListViewModel(
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class,
         kotlinx.coroutines.FlowPreview::class)
-    val searchList: StateFlow<List<Song>> = _searchKeyword
-        .map { it.trim() }
-        .debounce(120.milliseconds)
-        .flatMapLatest { repo.searchSongs(it, _searchMode.value) }
+    val searchList: StateFlow<List<Song>> = combine(_searchKeyword, _searchMode) { k, m -> k to m }
+        .distinctUntilChanged()
+        .debounce { 120.milliseconds }
+        .flatMapLatest { (k, m) -> repo.searchSongs(k, m) }
+        .combine(sortPrefs) { songs, (order, sort) ->
+            songs.sortedWith(comparatorFor(order, sort))
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
-
     fun searchSongs(keyword: String) {
         _searchKeyword.value = keyword
     }
@@ -87,6 +86,7 @@ class MusicListViewModel(
     fun setSearchMode(value: Int) {
         viewModelScope.launch {
             dataStore.edit { it[ConfigHolder.SEARCH_MODE] = value }
+            _searchMode.value = value
         }
     }
     fun initLoad() { //init function
@@ -96,7 +96,7 @@ class MusicListViewModel(
             _searchMode.value = config[ConfigHolder.SEARCH_MODE] ?: 0
 
             if (!_loaded) {
-                val searcher = Searcher(application)
+                val searcher = Searcher()
                 val songs = searcher.queryAudioList(application)
                 repo.insertSongs(songs)
                 dataStore.edit { it[ConfigHolder.MEDIA_LOADED] = true }
@@ -118,8 +118,9 @@ class MusicListViewModel(
 
     fun rescan() {
         viewModelScope.launch {
-            val songs = Searcher(application).queryAudioList(application)
-            repo.insertSongs(songs)
+            val songs = Searcher().queryAudioList(application)
+            Log.d("TAG", "${songs.size}")
+            repo.syncSongs(songs)
             dataStore.edit { it[ConfigHolder.MEDIA_LOADED] = true }
         }
     }
@@ -198,7 +199,7 @@ class MusicListViewModel(
 
 class MusicListViewModelFactory(
     private val app: Application,
-    private val repo: PlaylistRepository
+    private val repo: MusicListRepository
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(MusicListViewModel::class.java)) {

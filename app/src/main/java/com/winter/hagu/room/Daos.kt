@@ -14,6 +14,9 @@ interface SongDao {
     @Query("SELECT * FROM songs")
     fun getAll(): Flow<List<Song>>
 
+    @Query("SELECT songId FROM songs")
+    suspend fun getAllIds(): List<Long>
+
     @Query("SELECT * FROM songs WHERE songId = :id")
     suspend fun getById(id: Long): Song?
 
@@ -25,6 +28,9 @@ interface SongDao {
 
     @Delete
     suspend fun delete(songs: Song)
+
+    @Query("DELETE FROM songs WHERE songId IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
 
     @Query("""
         SELECT * FROM songs
