@@ -119,7 +119,6 @@ class MusicListViewModel(
     fun rescan() {
         viewModelScope.launch {
             val songs = Searcher().queryAudioList(application)
-            Log.d("TAG", "${songs.size}")
             repo.syncSongs(songs)
             dataStore.edit { it[ConfigHolder.MEDIA_LOADED] = true }
         }
