@@ -51,7 +51,6 @@ fun PlaylistManageScreen(
 ) {
     val playlists by musicListViewModel.playlists.collectAsStateWithLifecycle()
 
-    // Dialog state is hoisted out of the list so it is always about the tapped playlist.
     var pendingDelete by remember { mutableStateOf<Playlist?>(null) }
     var showCreate by remember { mutableStateOf(false) }
     var menuPlaylistId by remember { mutableStateOf<Long?>(null) }

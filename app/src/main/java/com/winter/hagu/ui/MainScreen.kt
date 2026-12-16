@@ -37,6 +37,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -242,8 +244,12 @@ fun HomeScreen(
     val currentMediaId by IndexHolder.currentMediaId.collectAsStateWithLifecycle()
     val currentSong = songs.firstOrNull{ it.songId.toString() == currentMediaId} ?: songs.getOrNull(currentIndex)
 
+    val snackBarHostState = remember { SnackbarHostState() }
+
+
     Scaffold(
         topBar = { TopBar(musicListViewModel, onNavToPlaylist, onNavToSearch, onNavToSettings) },
+        snackbarHost = { SnackbarHost(snackBarHostState) },
         bottomBar = {
             MiniPlayerBar(
                 song = currentSong,

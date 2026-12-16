@@ -1,5 +1,10 @@
 package com.winter.hagu.ui
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,6 +35,7 @@ import com.winter.hagu.ui.theme.Dimens
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingScreen(musicListViewModel: MusicListViewModel, onNavBack: () -> Unit) {
+    val context = LocalContext.current
     val searchMode by musicListViewModel.searchMode.collectAsStateWithLifecycle()
     val searchText = when (searchMode) {
         1 -> stringResource(R.string.artist)
@@ -84,6 +91,21 @@ fun SettingScreen(musicListViewModel: MusicListViewModel, onNavBack: () -> Unit)
                         onClick = { musicListViewModel.setSearchMode(2) }
                     )
                 }
+            }
+            Button(
+                onClick = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        if (!Environment.isExternalStorageManager()) {
+                            val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                            intent.data = Uri.parse("package:${context.packageName}")
+                            context.startActivity(intent)
+                        }
+                    } else {
+
+                    }
+                }
+            ) {
+                Text("Debug: Allow manage external storage")
             }
         }
     }

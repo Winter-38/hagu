@@ -2,7 +2,6 @@ package com.winter.hagu
 
 import android.app.Application
 import android.net.Uri
-import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
@@ -12,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.viewModelScope
 import com.winter.hagu.room.MusicListRepository
 import com.winter.hagu.room.Song
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.collections.emptyList
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -97,7 +98,7 @@ class MusicListViewModel(
 
             if (!_loaded) {
                 val searcher = Searcher()
-                val songs = searcher.queryAudioList(application)
+                val songs = searcher.queryMusicList(application)
                 repo.insertSongs(songs)
                 dataStore.edit { it[ConfigHolder.MEDIA_LOADED] = true }
             }
@@ -116,14 +117,27 @@ class MusicListViewModel(
         }
     }
 
+
+
     fun rescan() {
         viewModelScope.launch {
-            val songs = Searcher().queryAudioList(application)
+            val searcher = Searcher()
+            val songs = searcher.queryMusicList(application)
             repo.syncSongs(songs)
             dataStore.edit { it[ConfigHolder.MEDIA_LOADED] = true }
         }
     }
 
+    fun forceRescanSongs() {
+        val searcher = Searcher()
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                val files = searcher.forceRescanFile()
+                val songs = searcher.convertFilesToSongs(getApplication(), files)
+                repo.insertSongs(songs)
+            }
+        }
+    }
     fun createPlaylist(name: String, coverUri: Uri?, onCreated: (Long) -> Unit = {} ) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return

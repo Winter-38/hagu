@@ -27,6 +27,9 @@
     <string name="search">搜索</string>
     <string name="search_mode">搜索规则</string>
     <string name="rescan">重新扫描</string>
+    <string name="rescan_result">扫描完成：共 %1$d 首，新增 %2$d 首。</string>
+    <string name="rescan_removed">扫描完成：共 %1$d 首，减少了 %2$d 首。</string>
+    <string name="rescan_stale">扫描完成：共 %1$d 首，没有变化。</string>
 
     <string name="title">标题</string>
     <string name="artist">艺术家</string>

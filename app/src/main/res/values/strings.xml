@@ -26,6 +26,9 @@
     <string name="search">Search</string>
     <string name="search_mode">Search mode</string>
     <string name="rescan">Rescan</string>
+    <string name="rescan_result">Rescan finished: %1$d songs, %2$d new.</string>
+    <string name="rescan_removed">Rescan finished: %1$d songs, %2$d removed.</string>
+    <string name="rescan_stale">Rescan finished: %1$d songs, no change.</string>
 
     <string name="title">Title</string>
     <string name="artist">Artist</string>
