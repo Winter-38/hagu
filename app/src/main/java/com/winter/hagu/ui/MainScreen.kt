@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -37,6 +38,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -60,12 +63,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.winter.hagu.IndexHolder
 import com.winter.hagu.MusicListViewModel
 import com.winter.hagu.MusicPlayerViewModel
 import com.winter.hagu.R
 import com.winter.hagu.room.Song
 import com.winter.hagu.ui.theme.Dimens
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,10 +80,11 @@ fun TopBar(musicListViewModel: MusicListViewModel,
            onNavToSearch: () -> Unit,
            onNavToSettings: () -> Unit) {
 
-    var menuExpanded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val configPrefs by musicListViewModel.configSort.collectAsStateWithLifecycle()
+    var showExpendedMenu by remember { mutableStateOf(false) }
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
     var showCreate by remember { mutableStateOf(false) }
-    val configPrefs by musicListViewModel.configSort.collectAsStateWithLifecycle()
 
     TopAppBar(
         title = {
@@ -95,7 +102,7 @@ fun TopBar(musicListViewModel: MusicListViewModel,
                             contentDescription = stringResource(R.string.search)
                         )
                     }
-                    IconButton(onClick = { menuExpanded = true }) {
+                    IconButton(onClick = { showExpendedMenu = true }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_dots),
                             contentDescription = stringResource(R.string.others)
@@ -103,34 +110,34 @@ fun TopBar(musicListViewModel: MusicListViewModel,
                     }
                 }
                 DropdownMenu(
-                    expanded = menuExpanded,
-                    onDismissRequest = { menuExpanded = false }
+                    expanded = showExpendedMenu,
+                    onDismissRequest = { showExpendedMenu = false }
                 ) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.sort)) },
                         onClick = {
-                            menuExpanded = false
+                            showExpendedMenu = false
                             showSortSheet = true
                         }
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.playlists)) },
                         onClick = {
-                            menuExpanded = false
+                            showExpendedMenu = false
                             onNavToPlaylist()
                         }
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.rescan)) },
                         onClick = {
-                            menuExpanded = false
-                            musicListViewModel.rescan()
+                            showExpendedMenu = false
+                            musicListViewModel.rescan(context)
                         }
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.settings)) },
                         onClick = {
-                            menuExpanded = false
+                            showExpendedMenu = false
                             onNavToSettings()
                         }
                     )
@@ -237,6 +244,8 @@ fun HomeScreen(
     onNavToSettings: () -> Unit,
     onNavToPlayScreen: () -> Unit
 ) {
+    val snackBarHostState = remember { SnackbarHostState() }
+    val scanEvents = musicListViewModel.scanEvents
     val songs by musicListViewModel.songLists.collectAsStateWithLifecycle()
     val isPlaying by musicPlayerViewModel.isPlaying.collectAsStateWithLifecycle()
     val controller by musicPlayerViewModel.controller.collectAsStateWithLifecycle()
@@ -244,12 +253,27 @@ fun HomeScreen(
     val currentMediaId by IndexHolder.currentMediaId.collectAsStateWithLifecycle()
     val currentSong = songs.firstOrNull{ it.songId.toString() == currentMediaId} ?: songs.getOrNull(currentIndex)
 
-    val snackBarHostState = remember { SnackbarHostState() }
 
-
+    LaunchedEffect(Unit) {
+        scanEvents.collectLatest { info ->
+            snackBarHostState.showSnackbar(info)
+        }
+    }
     Scaffold(
         topBar = { TopBar(musicListViewModel, onNavToPlaylist, onNavToSearch, onNavToSettings) },
-        snackbarHost = { SnackbarHost(snackBarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackBarHostState
+            ) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                    actionColor = MaterialTheme.colorScheme.inversePrimary,
+                    modifier = Modifier.padding(horizontal = Dimens.upDownPadding)
+                )
+            }
+        },
         bottomBar = {
             MiniPlayerBar(
                 song = currentSong,

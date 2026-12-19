@@ -1,7 +1,10 @@
 package com.winter.hagu
 
 import android.app.Application
+import android.content.Context
+import android.media.MediaScannerConnection
 import android.net.Uri
+import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
@@ -12,8 +15,10 @@ import androidx.lifecycle.viewModelScope
 import com.winter.hagu.room.MusicListRepository
 import com.winter.hagu.room.Song
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -23,7 +28,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.collections.emptyList
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -80,6 +89,10 @@ class MusicListViewModel(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+    private val _scanEvents = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val scanEvents = _scanEvents.asSharedFlow()
+
+    //--------------setter-----------------------------//
     fun searchSongs(keyword: String) {
         _searchKeyword.value = keyword
     }
@@ -88,20 +101,6 @@ class MusicListViewModel(
         viewModelScope.launch {
             dataStore.edit { it[ConfigHolder.SEARCH_MODE] = value }
             _searchMode.value = value
-        }
-    }
-    fun initLoad() { //init function
-        viewModelScope.launch {
-            val config = dataStore.data.first()
-            _loaded = config[ConfigHolder.MEDIA_LOADED] ?: false
-            _searchMode.value = config[ConfigHolder.SEARCH_MODE] ?: 0
-
-            if (!_loaded) {
-                val searcher = Searcher()
-                val songs = searcher.queryMusicList(application)
-                repo.insertSongs(songs)
-                dataStore.edit { it[ConfigHolder.MEDIA_LOADED] = true }
-            }
         }
     }
 
@@ -117,27 +116,45 @@ class MusicListViewModel(
         }
     }
 
-
-
-    fun rescan() {
+    //-----------------rescan----------------------------//
+    fun rescan(context: Context) {
         viewModelScope.launch {
             val searcher = Searcher()
             val songs = searcher.queryMusicList(application)
-            repo.syncSongs(songs)
+            _scanEvents.tryEmit(repo.syncSongs(context,songs))
             dataStore.edit { it[ConfigHolder.MEDIA_LOADED] = true }
         }
     }
 
-    fun forceRescanSongs() {
+    fun forceRescanSongs(context: Context) {     //Not recommended...
         val searcher = Searcher()
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                val files = searcher.forceRescanFile()
-                val songs = searcher.convertFilesToSongs(getApplication(), files)
-                repo.insertSongs(songs)
+            val paths = withContext(Dispatchers.IO) { searcher.forceRescanFile() }
+            if (paths.isEmpty()) return@launch
+
+            withTimeoutOrNull(120000.milliseconds) {
+                withContext(Dispatchers.IO) {
+                    suspendCancellableCoroutine { cont ->
+                        val remaining = AtomicInteger(paths.size)
+                        MediaScannerConnection.scanFile(
+                            getApplication(),
+                            paths.toTypedArray(),
+                            null
+                        ) { _, _ ->
+                            if (remaining.decrementAndGet() == 0 && cont.isActive) {
+                                cont.resume(Unit)
+                            }
+                        }
+                    }
+                }
             }
+
+            val songs = withContext(Dispatchers.IO) { searcher.queryMusicList(getApplication()) }
+            _scanEvents.tryEmit(repo.syncSongs(context, songs))
+            dataStore.edit { it[ConfigHolder.MEDIA_LOADED] = true }
         }
     }
+    //----------------------playlist---------------------------//
     fun createPlaylist(name: String, coverUri: Uri?, onCreated: (Long) -> Unit = {} ) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return
@@ -172,6 +189,7 @@ class MusicListViewModel(
 
     fun getPlaylistSongs(playlistId: Long) = repo.getSongsInPlaylist(playlistId)
 
+    //--------------------------sort----------------------------------//
     private fun comparatorFor(order: String, sort: String): Comparator<Song>{
         val field: Comparator<Song> = when (order) {
             "ARTIST" -> textKey { it.artist }
@@ -183,7 +201,6 @@ class MusicListViewModel(
         val directed = if (sort == "DESC") field.reversed() else field
         return directed.thenBy { it.songId }
     }
-
     private fun textKey(selector: (Song) -> String?): Comparator<Song> =
         Comparator { a, b->
             val ka = selector(a)
@@ -207,6 +224,21 @@ class MusicListViewModel(
                 else -> ka.compareTo(kb)
             }
         }
+    //-----------------init---------------------------//
+    fun initLoad() { //Init function
+        viewModelScope.launch {
+            val config = dataStore.data.first()
+            _loaded = config[ConfigHolder.MEDIA_LOADED] ?: false
+            _searchMode.value = config[ConfigHolder.SEARCH_MODE] ?: 0
+
+            if (!_loaded) {
+                val searcher = Searcher()
+                val songs = searcher.queryMusicList(application)
+                repo.insertSongs(songs)
+                dataStore.edit { it[ConfigHolder.MEDIA_LOADED] = true }
+            }
+        }
+    }
 }
 
 

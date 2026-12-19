@@ -1,8 +1,9 @@
 package com.winter.hagu.room
 
+import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.room.withTransaction
+import com.winter.hagu.R
 import kotlinx.coroutines.flow.Flow
 
 class MusicListRepository(
@@ -56,12 +57,15 @@ class MusicListRepository(
             else -> songDao.searchTitle(k) //include 0
         }
     }
-    suspend fun syncSongs(songs: List<Song>) {
+
+    suspend fun syncSongs(context: Context, songs: List<Song>): String {
+        val stale = mutableListOf<Long>()
         database.withTransaction {
             songDao.insertAll(songs)
             val keep = songs.mapTo(HashSet()) { it.songId }
-            val stale = songDao.getAllIds().filterNot { it in keep }
+            stale.addAll(songDao.getAllIds().filterNot { it in keep })
             stale.chunked(100).forEach { songDao.deleteByIds(it) }
         }
+        return context.getString(R.string.scan_count, stale.size)
     }
 }
