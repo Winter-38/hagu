@@ -55,13 +55,13 @@ fun PlaylistDetailScreen(
     val playlistSongsFlow = remember(playlistId) {
         musicListViewModel.getPlaylistSongs(playlistId)
     }
-    val songs by playlistSongsFlow.collectAsStateWithLifecycle(initialValue = emptyList<Song>())
+    val songs by playlistSongsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     val allSongs by musicListViewModel.songLists.collectAsStateWithLifecycle()
     val isPlaying by musicPlayerViewModel.isPlaying.collectAsStateWithLifecycle()
     val controller by musicPlayerViewModel.controller.collectAsStateWithLifecycle()
     val currentIndex by IndexHolder.currentIndex.collectAsStateWithLifecycle()
     val currentMediaId by IndexHolder.currentMediaId.collectAsStateWithLifecycle()
-    val currentSong = songs.firstOrNull{ it.songId.toString() == currentMediaId} ?: songs.getOrNull(currentIndex)
+    val currentSong = allSongs.firstOrNull{ it.songId.toString() == currentMediaId } ?: allSongs.getOrNull(currentIndex)
 
     // Songs of the library that are not in this playlist yet.
     val availableSongs = remember(allSongs, songs) {
