@@ -1,16 +1,17 @@
 package com.winter.hagu.ui
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -21,13 +22,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -63,13 +67,13 @@ fun PlaylistDetailScreen(
     val currentMediaId by IndexHolder.currentMediaId.collectAsStateWithLifecycle()
     val currentSong = allSongs.firstOrNull{ it.songId.toString() == currentMediaId } ?: allSongs.getOrNull(currentIndex)
 
-    // Songs of the library that are not in this playlist yet.
     val availableSongs = remember(allSongs, songs) {
         val inPlaylist = songs.map { it.songId }.toSet()
         allSongs.filter { it.songId !in inPlaylist }
     }
 
     var showAddSheet by remember { mutableStateOf(false) }
+    var showSearch by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     Scaffold(
@@ -149,18 +153,41 @@ fun PlaylistDetailScreen(
     if (showAddSheet) {
         ModalBottomSheet(
             onDismissRequest = { showAddSheet = false },
-            sheetState = sheetState
+            sheetState = sheetState,
+            modifier = Modifier.fillMaxSize()
         ) {
             Column(Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(R.string.add_songs_to, playlist?.name ?: ""),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = Dimens.leftRightPadding)
-                )
-                Spacer(Modifier.height(8.dp))
-                Box(Modifier.fillMaxHeight(0.6f)) {
+                Row {
+                    Text(
+                        text = stringResource(R.string.add_songs_to, playlist?.name ?: ""),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier
+                            .padding(horizontal = Dimens.leftRightPadding)
+                            .align(Alignment.CenterVertically)
+                    )
+                    Spacer(Modifier.weight(1f))
+                    IconButton(
+                        onClick = { showSearch = true },
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_search),
+                            contentDescription = stringResource(R.string.search)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(Dimens.smallUpDownPadding))
+                Box(Modifier.fillMaxHeight(0.6f).weight(1f)) {
                     if (availableSongs.isEmpty()) {
                         EmptyState(text = stringResource(R.string.all_songs_added))
+                    } else if (showSearch) {
+                        SearchSong(
+                            musicListViewModel = musicListViewModel,
+                            playlistSongs = songs,
+                            onSearch = { keyword -> musicListViewModel.searchSongs(keyword) },
+                            onAddToList = { song -> musicListViewModel.addSongToPlaylist(playlistId, song) },
+                            onBack = { showSearch = false }
+                        )
                     } else {
                         SongItems(
                             songs = availableSongs,
@@ -169,6 +196,84 @@ fun PlaylistDetailScreen(
                             }
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SearchSong(musicListViewModel: MusicListViewModel,
+               playlistSongs: List<Song>,
+               onSearch: (String) -> Unit,
+               onAddToList: (Song) -> Unit,
+               onBack: () -> Unit) {
+
+    var keyword by rememberSaveable { mutableStateOf("") }
+
+    val searchList by musicListViewModel.searchList.collectAsStateWithLifecycle()
+    val availableSongs = remember(searchList, playlistSongs) {
+        val inPlaylist = playlistSongs.map { it.songId }.toSet()
+        searchList.filter { it.songId !in inPlaylist }
+    }
+    Scaffold(
+        topBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(Dimens.leftRightPadding),
+                verticalAlignment = Alignment.CenterVertically
+
+            ) {
+                IconButton(
+                    onClick = onBack
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_left),
+                        contentDescription = stringResource(R.string.back_button)
+                    )
+                }
+                Box {
+                    TextField(
+                        value = keyword,
+                        onValueChange = { newKeyword ->
+                            keyword = newKeyword
+                            onSearch(keyword)
+                        },
+                        label = { Text(stringResource(R.string.search)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        if (searchList.isEmpty()) {
+            EmptyState(
+                text = stringResource(R.string.empty_search_songs),
+                modifier = Modifier.padding(innerPadding)
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentPadding = PaddingValues(
+                    start = Dimens.leftRightPadding,
+                    end = Dimens.leftRightPadding,
+                    top = 8.dp,
+                    bottom = 8.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(Dimens.listGap)
+            ) {
+                items(availableSongs) { song ->
+                    SongRow(
+                        song = song,
+                        onClick = {
+                            onAddToList(song)
+                        }
+                    )
                 }
             }
         }

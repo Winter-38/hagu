@@ -131,7 +131,6 @@ fun SongRow(
     )
 }
 
-/** Scrollable song list shared by the home screen and the add-to-playlist sheet. */
 @Composable
 fun SongItems(
     songs: List<Song>,

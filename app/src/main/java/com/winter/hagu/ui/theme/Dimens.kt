@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.dp
 object Dimens {
     val leftRightPadding = 8.dp
     val upDownPadding = 16.dp
+    val smallUpDownPadding = 8.dp
     val listGap = 4.dp
 
     val coverSmall = 48.dp
