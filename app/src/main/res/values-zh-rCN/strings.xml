@@ -61,4 +61,6 @@
     <string name="empty_playlists">还没有播放列表</string>
     <string name="empty_playlist_songs">这个播放列表还没有歌曲\n点右上角 + 添加</string>
     <string name="all_songs_added">所有歌曲都已加入这个播放列表</string>
+
+    <string name="function_not_added">功能未添加</string>
 </resources>

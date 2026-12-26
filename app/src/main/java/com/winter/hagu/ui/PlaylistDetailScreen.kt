@@ -1,5 +1,7 @@
 package com.winter.hagu.ui
 
+import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +23,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
@@ -29,21 +35,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.util.Log
+import androidx.media3.common.util.UnstableApi
 import com.winter.hagu.IndexHolder
 import com.winter.hagu.MusicListViewModel
 import com.winter.hagu.MusicPlayerViewModel
 import com.winter.hagu.R
 import com.winter.hagu.room.Song
 import com.winter.hagu.ui.theme.Dimens
+import kotlinx.coroutines.launch
 
+@androidx.annotation.OptIn(UnstableApi::class)
+@SuppressLint("LocalContextGetResourceValueCall")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistDetailScreen(
@@ -53,6 +66,8 @@ fun PlaylistDetailScreen(
     onNavToPlayScreen: () -> Unit,
     onNavBack: () -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val playlists by musicListViewModel.playlists.collectAsStateWithLifecycle()
     val playlist = playlists.firstOrNull { it.playlistId == playlistId }
 
@@ -73,8 +88,11 @@ fun PlaylistDetailScreen(
     }
 
     var showAddSheet by remember { mutableStateOf(false) }
+    var showSortSheet by remember { mutableStateOf(false) }
+    val configPrefs by musicListViewModel.configSort.collectAsStateWithLifecycle()
     var showSearch by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val snackBarHostState = remember { SnackbarHostState() }
 
     Scaffold(
         topBar = {
@@ -156,45 +174,98 @@ fun PlaylistDetailScreen(
             sheetState = sheetState,
             modifier = Modifier.fillMaxSize()
         ) {
-            Column(Modifier.fillMaxWidth()) {
-                Row {
-                    Text(
-                        text = stringResource(R.string.add_songs_to, playlist?.name ?: ""),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier
-                            .padding(horizontal = Dimens.leftRightPadding)
-                            .align(Alignment.CenterVertically)
-                    )
-                    Spacer(Modifier.weight(1f))
-                    IconButton(
-                        onClick = { showSearch = true },
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_search),
-                            contentDescription = stringResource(R.string.search)
+            Scaffold(
+                snackbarHost = {
+                    SnackbarHost(
+                        hostState = snackBarHostState
+                    ) { data ->
+                        Snackbar(
+                            snackbarData = data,
+                            containerColor = MaterialTheme.colorScheme.inverseSurface,
+                            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                            actionColor = MaterialTheme.colorScheme.inversePrimary,
+                            modifier = Modifier.padding(horizontal = Dimens.upDownPadding)
                         )
                     }
-                }
-                Spacer(Modifier.height(Dimens.smallUpDownPadding))
-                Box(Modifier.fillMaxHeight(0.6f).weight(1f)) {
-                    if (availableSongs.isEmpty()) {
-                        EmptyState(text = stringResource(R.string.all_songs_added))
-                    } else if (showSearch) {
-                        SearchSong(
-                            musicListViewModel = musicListViewModel,
-                            playlistSongs = songs,
-                            onSearch = { keyword -> musicListViewModel.searchSongs(keyword) },
-                            onAddToList = { song -> musicListViewModel.addSongToPlaylist(playlistId, song) },
-                            onBack = { showSearch = false }
+                },
+            ) { innerPadding ->
+                Column(Modifier.fillMaxWidth().padding(innerPadding)) {
+                    Row {
+                        Text(
+                            text = stringResource(R.string.add_songs_to, playlist?.name ?: ""),
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier
+                                .padding(horizontal = Dimens.leftRightPadding)
+                                .align(Alignment.CenterVertically)
                         )
-                    } else {
-                        SongItems(
-                            songs = availableSongs,
-                            onSongClick = { song ->
-                                musicListViewModel.addSongToPlaylist(playlistId, song)
+                        Spacer(Modifier.weight(1f))
+                        IconButton(
+                            onClick = { showSearch = true },
+                            modifier = Modifier.align(Alignment.CenterVertically)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_search),
+                                contentDescription = stringResource(R.string.search)
+                            )
+                        }
+                        IconButton(
+                            onClick = {
+                                if (!showSearch) {
+                                    showSortSheet = true
+                                } else {
+                                    scope.launch {
+                                        snackBarHostState.showSnackbar(
+                                            message = context.getString(R.string.function_not_added)
+                                        )
+                                    }
+                                }
+                            },
+                            modifier = Modifier.align(Alignment.CenterVertically)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_sort),
+                                contentDescription = stringResource(R.string.sort)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(Dimens.smallUpDownPadding))
+                    Box(Modifier.fillMaxHeight(0.6f).weight(1f)) {
+                        if (availableSongs.isEmpty()) {
+                            EmptyState(
+                                text = stringResource(R.string.all_songs_added)
+                            )
+                        } else if (showSearch) {
+                            showSortSheet = false
+                            SearchSong(
+                                musicListViewModel = musicListViewModel,
+                                playlistSongs = songs,
+                                onSearch = { musicListViewModel.searchSongs(it) },
+                                onAddToList = {
+                                    musicListViewModel.addSongToPlaylist(
+                                        playlistId,
+                                        it
+                                    )
+                                },
+                                onBack = { showSearch = false }
+                            )
+                        } else {
+                            if (showSortSheet) {
+                                showSearch = false
+                                SortSheet(
+                                    currentOrder = configPrefs.first,
+                                    currentSort = configPrefs.second,
+                                    onDismiss = { showSortSheet = false },
+                                    onOrderChange = { musicListViewModel.setSongOrder(it) },
+                                    onSortChange = { musicListViewModel.setSongSort(it) }
+                                )
                             }
-                        )
+                            SongItems(
+                                songs = availableSongs,
+                                onSongClick = { song ->
+                                    musicListViewModel.addSongToPlaylist(playlistId, song)
+                                }
+                            )
+                        }
                     }
                 }
             }

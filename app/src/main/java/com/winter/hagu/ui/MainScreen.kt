@@ -169,7 +169,7 @@ fun TopBar(musicListViewModel: MusicListViewModel,
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SortSheet(
+fun SortSheet(
     currentOrder: String,
     currentSort: String,
     onDismiss: () -> Unit,

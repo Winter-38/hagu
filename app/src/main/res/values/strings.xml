@@ -60,4 +60,6 @@
     <string name="empty_playlists">No playlists yet.</string>
     <string name="empty_playlist_songs">No songs in this playlist yet.\nTap the + button to add some.</string>
     <string name="all_songs_added">All songs are already in this playlist.</string>
+
+    <string name="function_not_added">This function is not added.</string>
 </resources>
