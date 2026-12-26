@@ -53,22 +53,20 @@ class MusicPlayerViewModel(app: Application): AndroidViewModel(app) {
     }
     fun seekToPrevious() {
         val controller = _controller.value ?: return
-        if (controller.hasPreviousMediaItem()) controller.seekToPrevious()
+        if (controller.hasPreviousMediaItem()) {
+            controller.seekToPrevious()
+        } else {
+            controller.seekTo(controller.mediaItemCount - 1, 0)
+        }
     }
 
     fun seekToNext() {
         val controller = _controller.value ?: return
-        if (controller.hasNextMediaItem()) controller.seekToNext()
-    }
-
-    fun seekTo(mediaItemIndex: Int, posMs: Long){
-        val controller = _controller.value ?: return
-        controller.seekTo(mediaItemIndex, posMs)
-    }
-
-    fun setMediaItems(mediaItems: List<MediaItem>, startIndex: Int, posMs: Long){
-        val controller = _controller.value ?: return
-        controller.setMediaItems(mediaItems, startIndex, posMs)
+        if (controller.hasNextMediaItem()) {
+            controller.seekToNext()
+        } else {
+            controller.seekTo(0, 0)
+        }
     }
     fun switchRepeatMode() {
         val controller = _controller.value ?: return
