@@ -13,10 +13,11 @@ and it will implement more features in the future
 ## Features
 
 1. Play local audios
-2. Switch shuffle mode & repeat mode
+2. Create playlists
+3. Search songs in device
 
 ## Quick start
-
+[Latest release](https://github.com/Winter-38/hagu/releases/latest)
 
 ### Environment
 
