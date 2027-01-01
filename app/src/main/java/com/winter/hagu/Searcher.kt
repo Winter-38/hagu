@@ -6,12 +6,14 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.core.net.toUri
 import com.winter.hagu.room.Song
+import org.w3c.dom.Document
 import java.io.File
 
 class Searcher {
@@ -81,7 +83,7 @@ class Searcher {
         }
         songs
     }
-    fun forceRescanFile(path: String = "/storage/emulated/0/Music"): List<String> {
+    fun forceRescanFile(path: String): List<String> {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             if (!Environment.isExternalStorageManager()) {
                 return emptyList()

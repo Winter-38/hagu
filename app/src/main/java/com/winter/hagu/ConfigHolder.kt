@@ -1,6 +1,7 @@
 package com.winter.hagu
 
 import android.content.Context
+import androidx.compose.ui.res.stringResource
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -21,4 +22,5 @@ object ConfigHolder {
     val QUEUE = stringPreferencesKey("queue") // JSON
     val QUEUE_INDEX = intPreferencesKey("queue_index")
     val QUEUE_POSITION = longPreferencesKey("queue_position")
+    val SCAN_DIR = stringPreferencesKey("scan_dir")
 }

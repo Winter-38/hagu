@@ -10,6 +10,9 @@ import android.os.Environment
 import android.provider.Settings
 import android.view.Display
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +33,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
@@ -48,9 +53,12 @@ import com.winter.hagu.MusicListViewModel
 import com.winter.hagu.R
 import com.winter.hagu.ui.theme.Dimens
 import androidx.core.net.toUri
+import androidx.core.os.registerForAllProfilingResults
 import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.launch
+import org.w3c.dom.Document
 
+@RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
 @SuppressLint("LocalContextGetResourceValueCall")
 @androidx.annotation.OptIn(UnstableApi::class)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,14 +66,17 @@ import kotlinx.coroutines.launch
 fun SettingScreen(musicListViewModel: MusicListViewModel, onNavBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
     val searchMode by musicListViewModel.searchMode.collectAsStateWithLifecycle()
     val searchText = when (searchMode) {
         1 -> stringResource(R.string.artist)
         2 -> stringResource(R.string.album)
         else -> stringResource(R.string.title)
     }
+    var scanDir by rememberSaveable { mutableStateOf(musicListViewModel.scanDir.value) }
     val scanEvents = musicListViewModel.scanEvents
     var showExpend by remember { mutableStateOf(false) }
+    var showDialog by remember { mutableStateOf(false) }
     val snackBarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
@@ -167,6 +178,37 @@ fun SettingScreen(musicListViewModel: MusicListViewModel, onNavBack: () -> Unit)
                 }
             ) {
                 Text("Debug: use force scan")
+            }
+            Box {
+                Button(
+                    onClick = {
+                        showDialog = true
+                    }
+                ) {
+                    Text("choose dir")
+                }
+                if (showDialog) {
+                    BasicAlertDialog(
+                        onDismissRequest = { showDialog = false }
+                    ) {
+                        Column {
+                            TextField(
+                                value = scanDir,
+                                onValueChange = {
+                                    scanDir = it
+                                }
+                            )
+                            Button(
+                                onClick = {
+                                    showDialog = false
+                                    musicListViewModel.setScanDir(scanDir)
+                                }
+                            ) {
+                                Text("confirm")
+                            }
+                        }
+                    }
+                }
             }
         }
     }

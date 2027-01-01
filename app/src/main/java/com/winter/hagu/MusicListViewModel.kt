@@ -91,6 +91,8 @@ class MusicListViewModel(
         )
     private val _scanEvents = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val scanEvents = _scanEvents.asSharedFlow()
+    private val _scanDir = MutableStateFlow("")
+    val scanDir = _scanDir.asStateFlow()
 
     //--------------setter-----------------------------//
     fun searchSongs(keyword: String) {
@@ -116,6 +118,12 @@ class MusicListViewModel(
         }
     }
 
+    fun setScanDir(value: String) {
+        viewModelScope.launch {
+            dataStore.edit { it[ConfigHolder.SCAN_DIR] = value }
+        }
+    }
+
     //-----------------rescan----------------------------//
     fun rescan(context: Context) {
         viewModelScope.launch {
@@ -126,10 +134,10 @@ class MusicListViewModel(
         }
     }
 
-    fun forceRescanSongs(context: Context) {     //Not recommended...
+    fun forceRescanSongs(context: Context) {
         val searcher = Searcher()
         viewModelScope.launch {
-            val paths = withContext(Dispatchers.IO) { searcher.forceRescanFile() }
+            val paths = withContext(Dispatchers.IO) { searcher.forceRescanFile(scanDir.value) }
             if (paths.isEmpty()) return@launch
 
             withTimeoutOrNull(120000.milliseconds) {
@@ -230,6 +238,7 @@ class MusicListViewModel(
             val config = dataStore.data.first()
             _loaded = config[ConfigHolder.MEDIA_LOADED] ?: false
             _searchMode.value = config[ConfigHolder.SEARCH_MODE] ?: 0
+            _scanDir.value = config[ConfigHolder.SCAN_DIR] ?: "/storage/emulated/0/Music"
 
             if (!_loaded) {
                 val searcher = Searcher()
