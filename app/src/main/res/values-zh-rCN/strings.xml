@@ -28,7 +28,7 @@
     <string name="search_mode">搜索规则</string>
     <string name="rescan">重新扫描</string>
     <string name="start_scan">开始重扫...</string>
-    <string name="scan_count">重扫完成，发现%1$d首新歌曲</string>
+    <string name="scan_count">重扫完成，更新了%1$d首歌曲</string>
 
     <string name="title">标题</string>
     <string name="artist">艺术家</string>

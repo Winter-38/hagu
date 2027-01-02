@@ -28,6 +28,8 @@ interface SongDao {
 
     @Delete
     suspend fun delete(songs: Song)
+    @Query("DELETE FROM songs WHERE songId = :id")
+    suspend fun deleteById(id: Long)
 
     @Query("DELETE FROM songs WHERE songId IN (:ids)")
     suspend fun deleteByIds(ids: List<Long>)

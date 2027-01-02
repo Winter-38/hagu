@@ -23,6 +23,11 @@ class MusicListRepository(
     fun getSongsInPlaylist(playlistId: Long): Flow<List<Song>> =
         playlistSongDao.getSongsInPlaylist(playlistId)
 
+    suspend fun deleteById(id: Long?) {
+        if (id != null) {
+            songDao.deleteById(id)
+        }
+    }
     suspend fun addSongsToPlaylist(playlistId: Long, songs: List<Song>) {
         database.withTransaction {
             playlistDao.insertSongs(songs)

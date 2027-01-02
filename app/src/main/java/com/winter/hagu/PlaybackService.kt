@@ -1,12 +1,21 @@
 package com.winter.hagu
 
+import android.content.ContentUris
+import android.provider.MediaStore
 import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import androidx.room.Room
+import com.winter.hagu.room.AppDataBase
+import com.winter.hagu.room.MusicListRepository
+import com.winter.hagu.room.PlaylistDao
+import com.winter.hagu.room.PlaylistSongDao
+import com.winter.hagu.room.SongDao
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,9 +30,15 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
+
 class PlaybackService: MediaSessionService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val dataStore by lazy { applicationContext.dataStore }
+    private val db by lazy { Room.databaseBuilder(applicationContext, AppDataBase::class.java, "music.db").build() }
+    private val songDao by lazy { db.songDao() }
+    private val playlistDao by lazy { db.playlistDao() }
+    private val playlistSongDao by lazy { db.playlistSongDao() }
+    private val repo by lazy { MusicListRepository(db, songDao, playlistDao, playlistSongDao) }
     private var mediaSession: MediaSession? = null
     private val player: ExoPlayer by lazy { ExoPlayer.Builder(this).build() }
 
@@ -44,6 +59,30 @@ class PlaybackService: MediaSessionService() {
 
         override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
             persist()
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+            if (error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
+                || error.errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND
+            ) {
+                val resolver = applicationContext.contentResolver
+                val uri = ContentUris.withAppendedId(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    player.currentMediaItem?.mediaId?.toLong() ?: return
+                )
+                scope.launch {
+                    repo.deleteById(player.currentMediaItem?.mediaId?.toLong())
+                }
+                try {
+                    resolver.delete(uri, null, null)
+                } catch (e: SecurityException) {
+
+                }
+                val index = player.currentMediaItemIndex
+                player.removeMediaItem(index)
+                player.prepare()
+                player.play()
+            }
         }
     }
 

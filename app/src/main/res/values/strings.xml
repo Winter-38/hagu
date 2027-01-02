@@ -27,7 +27,7 @@
     <string name="search_mode">Search mode</string>
     <string name="rescan">Rescan</string>
     <string name="start_scan">Start rescanning...</string>
-    <string name="scan_count">Rescanning finished, %1$d songs found</string>
+    <string name="scan_count">Rescanning finished, %1$d songs updated.</string>
 
 
     <string name="title">Title</string>

@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -25,8 +26,6 @@ class MusicPlayerViewModel(app: Application): AndroidViewModel(app) {
     }
     private val buildMutex = Mutex()
 
-    //private var queueIds: List<String> = emptyList()
-    //private var restored = false
     private var _controller = MutableStateFlow<MediaController?>(null)
     val controller = _controller.asStateFlow()
 

@@ -228,11 +228,12 @@ private fun PlayerControls(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // repeat
+
+        // shuffle
         IconButton(
-            onClick = onRepeat,
+            onClick = onShuffle,
             colors = IconButtonDefaults.iconButtonColors(
-                contentColor = if (repeatMode != Player.REPEAT_MODE_OFF) {
+                contentColor = if (isShuffleEnabled) {
                     MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -240,19 +241,15 @@ private fun PlayerControls(
             )
         ) {
             Icon(
-                painter = when (repeatMode) {
-                    Player.REPEAT_MODE_OFF -> painterResource(R.drawable.ic_repeat_off)
-                    Player.REPEAT_MODE_ALL -> painterResource(R.drawable.ic_repeat_all)
-                    else -> painterResource(R.drawable.ic_repeat_one)
-                },
-                contentDescription = when (repeatMode) {
-                    Player.REPEAT_MODE_OFF -> stringResource(R.string.repeat_off)
-                    Player.REPEAT_MODE_ALL -> stringResource(R.string.repeat_all)
-                    else -> stringResource(R.string.repeat_one)
+                painter = if (isShuffleEnabled) painterResource(R.drawable.ic_shuffle)
+                else painterResource(R.drawable.ic_shuffle_disabled),
+                contentDescription = if (isShuffleEnabled) {
+                    stringResource(R.string.shuffle_enabled_button)
+                } else {
+                    stringResource(R.string.shuffle_disabled_button)
                 }
             )
         }
-
         // previous
         IconButton(
             onClick = onPrevious,
@@ -290,11 +287,11 @@ private fun PlayerControls(
             )
         }
 
-        // shuffle
+        // repeat
         IconButton(
-            onClick = onShuffle,
+            onClick = onRepeat,
             colors = IconButtonDefaults.iconButtonColors(
-                contentColor = if (isShuffleEnabled) {
+                contentColor = if (repeatMode != Player.REPEAT_MODE_OFF) {
                     MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -302,12 +299,15 @@ private fun PlayerControls(
             )
         ) {
             Icon(
-                painter = if (isShuffleEnabled) painterResource(R.drawable.ic_shuffle)
-                else painterResource(R.drawable.ic_shuffle_disabled),
-                contentDescription = if (isShuffleEnabled) {
-                    stringResource(R.string.shuffle_enabled_button)
-                } else {
-                    stringResource(R.string.shuffle_disabled_button)
+                painter = when (repeatMode) {
+                    Player.REPEAT_MODE_OFF -> painterResource(R.drawable.ic_repeat_off)
+                    Player.REPEAT_MODE_ALL -> painterResource(R.drawable.ic_repeat_all)
+                    else -> painterResource(R.drawable.ic_repeat_one)
+                },
+                contentDescription = when (repeatMode) {
+                    Player.REPEAT_MODE_OFF -> stringResource(R.string.repeat_off)
+                    Player.REPEAT_MODE_ALL -> stringResource(R.string.repeat_all)
+                    else -> stringResource(R.string.repeat_one)
                 }
             )
         }

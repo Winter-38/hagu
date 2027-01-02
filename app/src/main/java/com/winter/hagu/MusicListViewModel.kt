@@ -160,6 +160,7 @@ class MusicListViewModel(
             val songs = withContext(Dispatchers.IO) { searcher.queryMusicList(getApplication()) }
             _scanEvents.tryEmit(repo.syncSongs(context, songs))
             dataStore.edit { it[ConfigHolder.MEDIA_LOADED] = true }
+            Log.d("scan", "scan files ${paths.size} and dir ${_scanDir.value}")
         }
     }
     //----------------------playlist---------------------------//
@@ -169,12 +170,6 @@ class MusicListViewModel(
         viewModelScope.launch {
             val playlistId = repo.createPlaylist(name = trimmed, coverUri = coverUri)
             onCreated(playlistId)
-        }
-    }
-
-    fun addSongsToPlaylist(playlistId: Long, songs: List<Song>) {
-        viewModelScope.launch {
-            repo.addSongsToPlaylist(playlistId, songs)
         }
     }
 
